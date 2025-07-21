@@ -51,20 +51,6 @@ apt-get update -y
 apt-get install puppetserver -y 
 systemctl start puppetserver
 
-# Install DSCv3
-echo "Installing DSCv3"
-cd /home/ubuntu
-mkdir /home/ubuntu/dsc
-cd /home/ubuntu/dsc
-wget https://github.com/PowerShell/DSC/releases/download/v3.0.0-preview.8/DSC-3.0.0-preview.8-x86_64-unknown-linux-gnu.tar.gz
-gzip -d DSC-3.0.0-preview.8-x86_64-unknown-linux-gnu.tar.gz
-tar xvf DSC-3.0.0-preview.8-x86_64-unknown-linux-gnu.tar
-sudo wget http://nz2.archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl-dev_1.1.1f-1ubuntu2.23_amd64.deb
-sudo wget http://nz2.archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.23_amd64.deb
-dpkg -i libssl1.1_1.1.1f-1ubuntu2.23_amd64.deb
-dpkg -i libssl-dev_1.1.1f-1ubuntu2.23_amd64.deb
-echo "export PATH=$PATH:/home/ubuntu/dsc" >> /home/ubuntu/.profile
-
 # Add an ansible user
 echo "Adding ansible user and setting password"
 useradd -m -d /home/${ansible_linux_user} ${ansible_linux_user}
@@ -95,5 +81,20 @@ chmod +x bootstrap-salt.sh
 echo "Installing both master and minion services"
 # Seems to be an issue with this script
 #./bootstrap-salt.sh -M
+
+# Install DSCv3
+echo "Installing DSCv3"
+# Note: Have to maintain DSCv3 on a periodic basis due to these libssl dependencies which can sometimes be removed from the server
+cd /home/ubuntu
+mkdir /home/ubuntu/dsc
+cd /home/ubuntu/dsc
+wget https://github.com/PowerShell/DSC/releases/download/v3.1.1/DSC-3.1.1-x86_64-linux.tar.gz
+gzip -d DSC-3.1.1-x86_64-linux.tar.gz
+tar xvf DSC-3.1.1-x86_64-linux.tar
+sudo wget https://nz2.archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+sudo wget https://nz2.archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl-dev_1.1.1f-1ubuntu2.24_amd64.deb
+dpkg -i libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+dpkg -i libssl-dev_1.1.1f-1ubuntu2.24_amd64.deb
+echo "export PATH=$PATH:/home/ubuntu/dsc" >> /home/ubuntu/.profile
 
 echo "End of bootstrap script"
